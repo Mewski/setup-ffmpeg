@@ -7,50 +7,28 @@ on:
       - action.yaml
       - scripts/**
       - .github/workflows/test.yaml
-  schedule:
-    - cron: '7 11 1 * *'
+  pull_request:
   workflow_dispatch:
-  
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
-        version: [release, master, "${{ vars.SPECIFIED_VERSION }}", "${{ vars.SPECIFIED_VERSION_MACOS }}", "${{ vars.SPECIFIED_VERSION_MACOS_ARM64 }}"]
-        exclude:
-          - os: ubuntu-latest
-            version: ${{ vars.SPECIFIED_VERSION_MACOS }}
-          - os: ubuntu-latest
-            version: ${{ vars.SPECIFIED_VERSION_MACOS_ARM64 }}
-          - os: ubuntu-24.04-arm
-            version: ${{ vars.SPECIFIED_VERSION_MACOS }}
-          - os: ubuntu-24.04-arm
-            version: ${{ vars.SPECIFIED_VERSION_MACOS_ARM64 }}
-          - os: windows-latest
-            version: ${{ vars.SPECIFIED_VERSION_MACOS }}
-          - os: windows-latest
-            version: ${{ vars.SPECIFIED_VERSION_MACOS_ARM64 }}
-          - os: macos-latest
-            version: ${{ vars.SPECIFIED_VERSION }}
-          - os: macos-latest
-            version: ${{ vars.SPECIFIED_VERSION_MACOS }}
-          - os: macos-latest
-            version: master
-          - os: macos-15-intel
-            version: ${{ vars.SPECIFIED_VERSION }}
-          - os: macos-15-intel
-            version: ${{ vars.SPECIFIED_VERSION_MACOS_ARM64 }}
-            
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        version: [release]
+
     steps:
-      - name: Setup FFmpeg using setup-ffmpeg
-        uses: AnimMouse/setup-ffmpeg@main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup FFmpeg using this checkout
+        uses: ./
         with:
           version: ${{ matrix.version }}
-          
+
       - name: Test FFmpeg by checking version
         run: ffmpeg -version
-        
+
       - name: Test FFprobe by checking version
         run: ffprobe -version

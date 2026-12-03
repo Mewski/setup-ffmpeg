@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
+if [ -z "$version" ]
+then
+  echo "::error::No FFmpeg version to download for $RUNNER_OS $RUNNER_ARCH."
+  exit 1
+fi
 echo ::group::Downloading FFmpeg $version for $RUNNER_OS $RUNNER_ARCH
 mkdir FFmpeg
 if [ $RUNNER_OS = macOS ]
@@ -7,17 +12,18 @@ then
   if [ $RUNNER_ARCH = ARM64 ]
   then
     ext=zip
-    if [ $version = master ]
+    if [ "$version" = master ]
     then
       echo ::error::OSXExperts.NET currently does not have macOS ARM64 master builds.
       exit 1
     else
-      wget -qO FFmpeg.zip -cw 10 --random-wait https://www.osxexperts.net/ffmpeg${version}arm.zip
-      wget -qO FFprobe.zip -cw 10 --random-wait https://www.osxexperts.net/ffprobe${version}arm.zip
+      ua='Mozilla/5.0 (compatible; setup-ffmpeg; +https://github.com/Mewski/setup-ffmpeg)'
+      wget -qO FFmpeg.zip -cw 10 --random-wait -U "$ua" --tries 5 --retry-on-http-error 429,503 https://www.osxexperts.net/ffmpeg${version}arm.zip
+      wget -qO FFprobe.zip -cw 10 --random-wait -U "$ua" --tries 5 --retry-on-http-error 429,503 https://www.osxexperts.net/ffprobe${version}arm.zip
     fi
   else
     ext=7z
-    if [ $version = master ]
+    if [ "$version" = master ]
     then
       wget -qO FFmpeg.7z https://evermeet.cx/ffmpeg/get
       wget -qO FFprobe.7z https://evermeet.cx/ffmpeg/get/ffprobe
@@ -31,7 +37,7 @@ then
   rm FFmpeg.$ext FFprobe.$ext
 else
   if [ $RUNNER_ARCH = ARM64 ]; then arch=arm64; else arch=64; fi
-  if [ $version = master ]; then filename=ffmpeg-master-latest-linux$arch-gpl.tar.xz; else filename=ffmpeg-n$version-latest-linux$arch-gpl-$version.tar.xz; fi
+  if [ "$version" = master ]; then filename=ffmpeg-master-latest-linux$arch-gpl.tar.xz; else filename=ffmpeg-n$version-latest-linux$arch-gpl-$version.tar.xz; fi
   wget -qO- $GITHUB_SERVER_URL/BtbN/FFmpeg-Builds/releases/download/latest/$filename | tar -xJC FFmpeg --strip-components 2 --no-anchored ffmpeg ffprobe
 fi
 echo ::endgroup::
