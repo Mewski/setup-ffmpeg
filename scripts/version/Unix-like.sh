@@ -6,9 +6,7 @@ then
   then
     if [ $RUNNER_ARCH = ARM64 ]
     then
-      # OSXExperts.NET answers 429 to non-browser user agents under load, and links each
-      # build more than once.
-      latest_release=$(curl -fsSL --retry 5 -A 'Mozilla/5.0 (compatible; setup-ffmpeg; +https://github.com/Mewski/setup-ffmpeg)' https://www.osxexperts.net | grep -o 'https://www.osxexperts.net/ffmpeg[0-9.]*arm.zip' | head -n 1 | awk -F 'ffmpeg|arm.zip' '{print $2}')
+      latest_release=$("$GITHUB_ACTION_PATH/scripts/build/macOS-ARM64.sh" release | sed 's/.*_//')
     else
       latest_release=$(curl -s https://evermeet.cx/ffmpeg/info/ffmpeg/release | jq -r .version)
     fi

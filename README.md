@@ -5,7 +5,7 @@ This action installs [FFmpeg](https://ffmpeg.org) for use in actions by installi
 
 Ubuntu and Windows builds are provided by [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds).\
 macOS builds are provided by [evermeet.cx](https://evermeet.cx/ffmpeg/).\
-macOS arm64 builds are provided by [OSXExperts.NET](https://osxexperts.net).
+macOS arm64 builds are provided by [Martin Riedl](https://ffmpeg.martin-riedl.de).
 
 This action is implemented as a [composite](https://docs.github.com/en/actions/creating-actions/creating-a-composite-action) action.
 
@@ -44,8 +44,6 @@ steps:
       version: master
 ```
 
-There are no master builds on macOS arm64.
-
 #### Specific release
 For Ubuntu and Windows, specify the major and minor version only. Visit [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases/tag/latest) for the list of release tags.
 
@@ -67,14 +65,14 @@ steps:
       version: 7.1.1
 ```
 
-For macOS arm64, specify the major, minor, and patch version without the point. Visit [OSXExperts.NET](https://osxexperts.net) for the list of release tags.
+For macOS arm64, specify the version as Martin Riedl names its builds, such as `9.1`. Visit [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) for the available releases; the newest build of that version is used.
 
 ```yaml
 steps:
   - name: Setup FFmpeg
     uses: AnimMouse/setup-ffmpeg@v1
     with:
-      version: 711
+      version: 9.1
 ```
 
 ### GitHub token

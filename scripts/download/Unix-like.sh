@@ -11,18 +11,15 @@ if [ $RUNNER_OS = macOS ]
 then
   if [ $RUNNER_ARCH = ARM64 ]
   then
-    ext=zip
-    if [ "$version" = master ]
-    then
-      echo ::error::OSXExperts.NET currently does not have macOS ARM64 master builds.
-      exit 1
-    else
-      ua='Mozilla/5.0 (compatible; setup-ffmpeg; +https://github.com/Mewski/setup-ffmpeg)'
-      wget -qO FFmpeg.zip -cw 10 --random-wait -U "$ua" --tries 5 --retry-on-http-error 429,503 https://www.osxexperts.net/ffmpeg${version}arm.zip
-      wget -qO FFprobe.zip -cw 10 --random-wait -U "$ua" --tries 5 --retry-on-http-error 429,503 https://www.osxexperts.net/ffprobe${version}arm.zip
-    fi
+    build=$("$GITHUB_ACTION_PATH/scripts/build/macOS-ARM64.sh" "$version")
+    for tool in ffmpeg ffprobe
+    do
+      curl -fsSL --retry 5 -o $tool.zip $build/$tool.zip
+      echo "$(curl -fsSL --retry 5 $build/$tool.zip.sha256 | cut -d ' ' -f 1)  $tool.zip" | shasum -a 256 -c -
+      unzip -oq $tool.zip $tool -d FFmpeg
+      rm $tool.zip
+    done
   else
-    ext=7z
     if [ "$version" = master ]
     then
       wget -qO FFmpeg.7z https://evermeet.cx/ffmpeg/get
@@ -31,10 +28,10 @@ then
       wget -qO FFmpeg.7z https://evermeet.cx/ffmpeg/ffmpeg-$version.7z
       wget -qO FFprobe.7z https://evermeet.cx/ffprobe/ffprobe-$version.7z
     fi
+    7z e FFmpeg.7z ffmpeg -oFFmpeg
+    7z e FFprobe.7z ffprobe -oFFmpeg
+    rm FFmpeg.7z FFprobe.7z
   fi
-  7z e FFmpeg.$ext ffmpeg -oFFmpeg
-  7z e FFprobe.$ext ffprobe -oFFmpeg
-  rm FFmpeg.$ext FFprobe.$ext
 else
   if [ $RUNNER_ARCH = ARM64 ]; then arch=arm64; else arch=64; fi
   if [ "$version" = master ]; then filename=ffmpeg-master-latest-linux$arch-gpl.tar.xz; else filename=ffmpeg-n$version-latest-linux$arch-gpl-$version.tar.xz; fi
