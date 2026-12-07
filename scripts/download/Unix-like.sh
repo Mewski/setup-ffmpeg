@@ -18,6 +18,9 @@ then
       echo "$(curl -fsSL --retry 5 $build/$tool.zip.sha256 | cut -d ' ' -f 1)  $tool.zip" | shasum -a 256 -c -
       unzip -oq $tool.zip $tool -d FFmpeg
       rm $tool.zip
+      # The checksum comes from the same server as the archive; the signature ties the binary
+      # to Martin Riedl's Apple Developer ID.
+      codesign --verify --strict -R='anchor apple generic and certificate leaf[subject.OU] = "KU3N25YGLU"' FFmpeg/$tool
     done
   else
     if [ "$version" = master ]
