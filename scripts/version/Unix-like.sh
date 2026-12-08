@@ -1,13 +1,5 @@
 #!/bin/sh
 set -eu
-# One request to GitHub's API can time out, so each lookup is tried five times.
-gh_api() {
-  for delay in 2 4 8 16; do
-    gh api "$@" && return
-    sleep $delay
-  done
-  gh api "$@"
-}
 if [ "$version" = release ]
 then
   if [ $RUNNER_OS = macOS ]
@@ -19,7 +11,7 @@ then
       latest_release=$(curl -s https://evermeet.cx/ffmpeg/info/ffmpeg/release | jq -r .version)
     fi
   else
-    latest_release_linux=$(gh_api repos/BtbN/FFmpeg-Builds/releases/latest -q '[.assets[].name | capture("^ffmpeg-n(?<v>[0-9]+(?:\\.[0-9]+)+)-latest-") | .v] | unique | max_by(split(".") | map(tonumber))')
+    latest_release_linux=$(gh api repos/BtbN/FFmpeg-Builds/releases/latest -q '[.assets[].name | capture("^ffmpeg-n(?<v>[0-9]+(?:\\.[0-9]+)+)-latest-") | .v] | unique | max_by(split(".") | map(tonumber))')
     if [ -z $latest_release_linux ]
     then
       latest_release_linux=$(curl -s https://endoflife.date/api/ffmpeg.json | jq -r .[0].cycle)

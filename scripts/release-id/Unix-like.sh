@@ -1,13 +1,5 @@
 #!/bin/sh
 set -eu
-# One request to GitHub's API can time out, so each lookup is tried five times.
-gh_api() {
-  for delay in 2 4 8 16; do
-    gh api "$@" && return
-    sleep $delay
-  done
-  gh api "$@"
-}
 if [ $RUNNER_OS = macOS ]
 then
   if [ $RUNNER_ARCH = ARM64 ]
@@ -23,6 +15,6 @@ then
     fi
   fi
 else
-  release_id=$(gh_api repos/BtbN/FFmpeg-Builds/releases/latest -q .id)
+  release_id=$(gh api repos/BtbN/FFmpeg-Builds/releases/latest -q .id)
 fi
 echo release_id=$release_id >> $GITHUB_OUTPUT
